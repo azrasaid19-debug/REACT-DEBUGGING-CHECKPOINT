@@ -1,70 +1,180 @@
-# Getting Started with Create React App
+# React Debugging Checkpoint
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## 📌 Checkpoint Objective
 
-## Available Scripts
+The goal of this checkpoint was to debug a React application using the **React Developer Tools** browser extension.  
+The task focused on identifying issues related to **props, state usage, and component behavior**, and resolving them using proper debugging techniques.
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## ⚙️ Project Setup
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+1. Created a React application using:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+npx create-react-app debug-app
+```
 
-### `npm test`
+2. Ran the application locally:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npm start
+```
 
-### `npm run build`
+3. Installed the **React Developer Tools** extension in the browser.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+---
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 🛠 Tools Used
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- React (create-react-app)
+- React Developer Tools (Chrome Extension)
+- VS Code
+- ESLint (built-in with React for warnings)
+- Browser Developer Console
 
-### `npm run eject`
+---
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## 📂 Application Structure
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The application consisted of two components:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```
+App.js        → Parent component (manages state)
+Profile.js    → Child component (receives props)
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+The `App` component stored user information in state and passed that data to the `Profile` component using props.
 
-## Learn More
+---
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## 🐞 Issues Identified During Debugging
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Issue 1: Props Not Displaying in Child Component
 
-### Code Splitting
+#### 🔍 Observation
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+When running the application, the `Profile` component rendered without displaying the user's name and age.
 
-### Analyzing the Bundle Size
+#### 🧠 Investigation Using React Developer Tools
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Using the **Components tab** in React Developer Tools, the component tree appeared as:
 
-### Making a Progressive Web App
+```
+App
+ └── Profile
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+The props received by `Profile` were:
 
-### Advanced Configuration
+```
+username: "Mayra"
+userage: 22
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+However, inside `Profile.js`, the component expected:
 
-### Deployment
+```jsx
+props.name;
+props.age;
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+#### ❗ Root Cause
 
-### `npm run build` fails to minify
+There was a mismatch between the prop names passed from `App.js` and the prop names expected in `Profile.js`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+---
+
+### ✅ Solution Implemented
+
+Updated the prop names in `App.js` to match the expected values:
+
+```jsx
+<Profile name={user.name} age={user.age} />
+```
+
+After this correction, the data displayed correctly in the UI.
+
+---
+
+### Issue 2: ESLint Warning — Unused State Updater
+
+#### 🔍 Warning Message
+
+```
+'setUser' is assigned a value but never used.
+```
+
+#### 🧠 Analysis
+
+The `useState` hook was originally declared as:
+
+```jsx
+const [user, setUser] = useState({...});
+```
+
+But `setUser` was never used to update the state.  
+This caused ESLint to flag it as an unused variable.
+
+---
+
+### ✅ Solution Implemented
+
+Since the state was only being read and not modified, the unused updater function was removed:
+
+```jsx
+const [user] = useState({
+  name: "Mayra",
+  age: 22,
+});
+```
+
+This resolved the warning while keeping the application's behavior unchanged.
+
+---
+
+## 🔎 Debugging Workflow Followed
+
+1. Ran the application to observe unexpected behavior.
+2. Opened **React Developer Tools** to inspect the component tree.
+3. Checked props passed between components.
+4. Compared expected vs actual prop values.
+5. Corrected mismatched prop names.
+6. Reviewed console warnings from ESLint.
+7. Removed unused variables to clean up the code.
+8. Verified application behavior after fixes.
+
+---
+
+## ✅ Final Result
+
+After debugging:
+
+- Props were passed correctly between components.
+- No warnings remained in the console.
+- Application displayed user information as expected.
+- Codebase became cleaner and easier to maintain.
+
+---
+
+## 📚 Key Learnings
+
+This checkpoint reinforced the importance of:
+
+- Using **React Developer Tools** to inspect component hierarchy.
+- Verifying props and state directly inside the React tree.
+- Understanding how small naming mismatches can break UI behavior.
+- Paying attention to ESLint warnings for better code quality.
+- Following a structured debugging process instead of guessing.
+
+---
+
+## 🚀 Conclusion
+
+Debugging is not only about fixing errors but also about:
+
+- Improving code clarity
+- Ensuring correct data flow
+- Writing maintainable React applications
+
+This exercise demonstrated how React Developer Tools can be used effectively to diagnose and resolve real-world issues.
